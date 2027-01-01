@@ -1,0 +1,26 @@
+# Mesma combinação da demo: API da aplicação com PostgreSQL. Espera o código dela em ./app.
+name: pedidos-live
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pedidos
+      POSTGRES_PASSWORD: pedidos
+    volumes:
+      - ./app/database/postgres/schema.sql:/docker-entrypoint-initdb.d/1.sql:ro
+      - ./database/reset.sql:/docker-entrypoint-initdb.d/2.sql:ro
+      - ./database:/scripts:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pedidos"]
+      interval: 2s
+      retries: 30
+  api:
+    build:
+      context: app
+      dockerfile: src/Pedidos.Api/Dockerfile
+    environment:
+      Database__Provider: Postgres
+      ConnectionStrings__Pedidos: Host=db;Database=pedidos;Username=pedidos;Password=pedidos
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      db: {condition: service_healthy}

@@ -1,0 +1,30 @@
+name: Demo
+
+# Todo dia às 3h de Brasília: restaura os dados e confere a demo.
+# Só roda depois que DEMO_API_URL e DATABASE_URL existirem (docs/SETUP.md).
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    if: vars.DEMO_API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restaurar os dados
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f database/reset.sql
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Conferir a demo
+        run: python3 scripts/smoke.py "$DEMO_API_URL"
+        env:
+          DEMO_API_URL: ${{ vars.DEMO_API_URL }}
+      - name: Restaurar de novo, sem o pedido do teste
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f database/reset.sql
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
