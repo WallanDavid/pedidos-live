@@ -27,7 +27,7 @@ Requer Docker e Python 3.
 ```bash
 git clone https://github.com/WallanDavid/pedidos-live
 cd pedidos-live
-git clone -b feat/postgres https://github.com/WallanDavid/teste-dev-junior app
+git clone https://github.com/WallanDavid/teste-dev-junior app
 docker compose up -d --build --wait
 python3 scripts/smoke.py http://127.0.0.1:8080
 ```

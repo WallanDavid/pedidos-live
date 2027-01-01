@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: WallanDavid/teste-dev-junior
-          ref: 94bd6e727f085f3aaa867f31193f487b4fce619f
+          ref: 42dc8030bc11700f3da5ac1f16f8742f76cdfc70
           path: app
       - run: docker compose up -d --build --wait
       - run: python3 scripts/smoke.py http://127.0.0.1:8080
