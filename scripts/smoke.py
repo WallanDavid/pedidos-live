@@ -54,7 +54,7 @@ check("criar pedido", status == 201, f"HTTP {status}")
 status, found = call(f"/pedidos/{created['id']}")
 check("consultar pedido", status == 200 and found["id"] == created["id"], f"HTTP {status}")
 
-order["itens"][0]["quantidade"] = 10**6
+order["itens"][0]["quantidade"] = product["estoque"] + 1
 status, _ = call("/pedidos", order)
 check("recusar pedido sem estoque", status == 422, f"HTTP {status}")
 
